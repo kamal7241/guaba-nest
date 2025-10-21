@@ -22,6 +22,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
 import { databaseConfig } from './shared/infrastructure/config/database.config';
 import { redisConfig } from './shared/infrastructure/config/redis.config';
 import { jwtConfig } from './shared/infrastructure/config/jwt.config';
+import { otpConfig } from './shared/infrastructure/config/otp.config';
 
 @Module({
   imports: [
@@ -29,7 +30,7 @@ import { jwtConfig } from './shared/infrastructure/config/jwt.config';
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: ['.env.local', '.env'],
-      load: [databaseConfig, redisConfig, jwtConfig],
+      load: [databaseConfig, redisConfig, jwtConfig, otpConfig],
     }),
 
     // Database
@@ -92,9 +93,6 @@ import { jwtConfig } from './shared/infrastructure/config/jwt.config';
     UserManagementModule,
     VendorManagementModule,
     OrderManagementModule,
-    PaymentSystemModule,
-    CommunicationModule,
-    AnalyticsModule,
   ],
   controllers: [],
   providers: [],
