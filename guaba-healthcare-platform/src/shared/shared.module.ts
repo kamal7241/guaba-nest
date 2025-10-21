@@ -1,28 +1,25 @@
 import { Module, Global } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { HttpModule } from '@nestjs/axios';
 
-// Infrastructure services
-import { DatabaseModule } from './infrastructure/database/database.module';
-import { RedisModule } from './infrastructure/redis/redis.module';
-import { EventBusModule } from './infrastructure/events/event-bus.module';
-import { LoggingModule } from './infrastructure/logging/logging.module';
+// Infrastructure
+import { PrismaService } from './infrastructure/prisma/prisma.service';
 
-// Application services
-import { AuthenticationService } from './application/services/authentication.service';
-import { AuthorizationService } from './application/services/authorization.service';
-import { AuditService } from './application/services/audit.service';
-import { NotificationService } from './application/services/notification.service';
+// OTP Service
+import { OTPService } from './application/services/otp.service';
+import { TwilioOtpProxy } from './application/services/sms-providers/twilio-otp.proxy';
+import { SinchOtpProxy } from './application/services/sms-providers/sinch-otp.proxy';
+import { ConnectSaudiOtpProxy } from './application/services/sms-providers/connectsaudi-otp.proxy';
 
-// Guards and middleware
-import { JwtAuthGuard } from './infrastructure/guards/jwt-auth.guard';
-import { RoleGuard } from './infrastructure/guards/role.guard';
-import { RegionGuard } from './infrastructure/guards/region.guard';
+// Controllers
+import { OTPController } from './presentation/controllers/otp.controller';
 
 @Global()
 @Module({
   imports: [
     ConfigModule,
+    HttpModule,
     
     // JWT configuration
     JwtModule.registerAsync({
@@ -37,45 +34,40 @@ import { RegionGuard } from './infrastructure/guards/region.guard';
       }),
       inject: [ConfigService],
     }),
-
-    // Infrastructure modules
-    DatabaseModule,
-    RedisModule,
-    EventBusModule,
-    LoggingModule,
   ],
+  controllers: [OTPController],
   providers: [
-    // Application services
-    AuthenticationService,
-    AuthorizationService,
-    AuditService,
-    NotificationService,
+    // Infrastructure
+    PrismaService,
 
-    // Guards
-    JwtAuthGuard,
-    RoleGuard,
-    RegionGuard,
+    // OTP Service
+    OTPService,
+    TwilioOtpProxy,
+    SinchOtpProxy,
+    ConnectSaudiOtpProxy,
+    {
+      provide: 'OTPProxy',
+      useFactory: (
+        config: ConfigService,
+        twilio: TwilioOtpProxy,
+        sinch: SinchOtpProxy,
+        connectSaudi: ConnectSaudiOtpProxy,
+      ) => {
+        const provider = config.get('otp.defaultProvider', 'twilio');
+        return { twilio, sinch, connectsaudi: connectSaudi }[provider] || twilio;
+      },
+      inject: [ConfigService, TwilioOtpProxy, SinchOtpProxy, ConnectSaudiOtpProxy],
+    },
   ],
   exports: [
     // JWT
     JwtModule,
     
-    // Infrastructure modules
-    DatabaseModule,
-    RedisModule,
-    EventBusModule,
-    LoggingModule,
+    // Infrastructure
+    PrismaService,
 
-    // Application services
-    AuthenticationService,
-    AuthorizationService,
-    AuditService,
-    NotificationService,
-
-    // Guards
-    JwtAuthGuard,
-    RoleGuard,
-    RegionGuard,
+    // OTP Service
+    OTPService,
   ],
 })
 export class SharedModule {}
