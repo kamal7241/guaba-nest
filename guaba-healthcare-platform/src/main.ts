@@ -1,4 +1,4 @@
-import { NestFactory } from '@nestjs/core';
+import { NestFactory, Reflector } from '@nestjs/core';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
@@ -6,12 +6,14 @@ import { AppModule } from './app.module';
 import { GlobalExceptionFilter } from './shared/infrastructure/filters/global-exception.filter';
 import { ResponseInterceptor } from './shared/infrastructure/interceptors/response.interceptor';
 import { LoggingInterceptor } from './shared/infrastructure/interceptors/logging.interceptor';
+import { JwtAuthGuard } from './shared/domain/guards/jwt-auth.guard';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
   
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
+  const reflector = app.get(Reflector);
 
   // Global prefix for all routes
   app.setGlobalPrefix('api/v1');
@@ -42,6 +44,9 @@ async function bootstrap() {
     new LoggingInterceptor(),
     new ResponseInterceptor(),
   );
+
+  // Global JWT authentication guard
+  app.useGlobalGuards(new JwtAuthGuard(reflector));
 
   // Swagger documentation
   if (configService.get('NODE_ENV') !== 'production') {
