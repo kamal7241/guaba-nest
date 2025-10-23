@@ -3,7 +3,7 @@ import { Email } from '@shared/domain/value-objects/email.vo';
 import { Phone } from '@shared/domain/value-objects/phone.vo';
 import { Region } from '@shared/domain/enums/region.enum';
 import { UserId } from '../value-objects/user-id.vo';
-import { UserType } from '../enums/user-type.enum';
+import { UserType, UserTypeInfo } from '../enums/user-type.enum';
 import { UserStatus } from '../enums/user-status.enum';
 import { UserCreatedEvent } from '../events/user-created.event';
 import { UserVerifiedEvent } from '../events/user-verified.event';

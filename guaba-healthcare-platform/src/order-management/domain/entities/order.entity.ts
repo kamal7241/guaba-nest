@@ -1,9 +1,10 @@
 import { DomainEvent } from '@shared/domain/events/domain-event.base';
 import { Money } from '@shared/domain/value-objects/money.vo';
 import { Region } from '@shared/domain/enums/region.enum';
+import { Currency } from '@shared/domain/enums/currency.enum';
 import { OrderId } from '../value-objects/order-id.vo';
-import { OrderStatus } from '../enums/order-status.enum';
-import { OrderType } from '../enums/order-type.enum';
+import { OrderStatus, OrderStatusInfo } from '../enums/order-status.enum';
+import { OrderType, OrderTypeInfo } from '../enums/order-type.enum';
 import { OrderItem } from './order-item.entity';
 import { OrderCreatedEvent } from '../events/order-created.event';
 import { OrderStatusChangedEvent } from '../events/order-status-changed.event';
@@ -138,7 +139,7 @@ export class Order {
     // Calculate subtotal
     this._subtotal = this._items.reduce(
       (sum, item) => sum.add(item.getTotalPrice()),
-      Money.zero(this._items[0]?.getUnitPrice().getCurrency() || 'SAR')
+      Money.zero(this._items[0]?.getUnitPrice().getCurrency() || Currency.SAR)
     );
 
     // Calculate tax (simplified - 15% for healthcare services)

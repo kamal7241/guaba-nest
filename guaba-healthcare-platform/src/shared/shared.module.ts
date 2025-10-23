@@ -1,28 +1,40 @@
 import { Module, Global } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { HttpModule } from '@nestjs/axios';
+import { PassportModule } from '@nestjs/passport';
 
-// Infrastructure services
-import { DatabaseModule } from './infrastructure/database/database.module';
-import { RedisModule } from './infrastructure/redis/redis.module';
-import { EventBusModule } from './infrastructure/events/event-bus.module';
-import { LoggingModule } from './infrastructure/logging/logging.module';
+// Infrastructure
+import { PrismaService } from './infrastructure/prisma/prisma.service';
 
-// Application services
-import { AuthenticationService } from './application/services/authentication.service';
-import { AuthorizationService } from './application/services/authorization.service';
-import { AuditService } from './application/services/audit.service';
-import { NotificationService } from './application/services/notification.service';
+// Auth Services
+import { AuthService } from './application/services/auth.service';
+import { PasswordService } from './application/services/password.service';
 
-// Guards and middleware
-import { JwtAuthGuard } from './infrastructure/guards/jwt-auth.guard';
-import { RoleGuard } from './infrastructure/guards/role.guard';
-import { RegionGuard } from './infrastructure/guards/region.guard';
+// OTP Service
+import { OTPService } from './application/services/otp.service';
+import { TwilioOtpProxy } from './application/services/sms-providers/twilio-otp.proxy';
+import { SinchOtpProxy } from './application/services/sms-providers/sinch-otp.proxy';
+import { ConnectSaudiOtpProxy } from './application/services/sms-providers/connectsaudi-otp.proxy';
+
+// Strategies
+import { JwtStrategy } from './infrastructure/strategies/jwt.strategy';
+
+// Guards
+import { JwtAuthGuard } from './domain/guards/jwt-auth.guard';
+import { RolesGuard } from './domain/guards/roles.guard';
+import { PermissionsGuard } from './domain/guards/permissions.guard';
+
+// Controllers
+import { OTPController } from './presentation/controllers/otp.controller';
+import { AuthController } from './presentation/controllers/auth.controller';
 
 @Global()
 @Module({
   imports: [
     ConfigModule,
+    HttpModule,
+    PassportModule,
     
     // JWT configuration
     JwtModule.registerAsync({
@@ -37,45 +49,59 @@ import { RegionGuard } from './infrastructure/guards/region.guard';
       }),
       inject: [ConfigService],
     }),
-
-    // Infrastructure modules
-    DatabaseModule,
-    RedisModule,
-    EventBusModule,
-    LoggingModule,
   ],
+  controllers: [OTPController, AuthController],
   providers: [
-    // Application services
-    AuthenticationService,
-    AuthorizationService,
-    AuditService,
-    NotificationService,
+    // Infrastructure
+    PrismaService,
+
+    // Auth Services
+    AuthService,
+    PasswordService,
+    JwtStrategy,
 
     // Guards
     JwtAuthGuard,
-    RoleGuard,
-    RegionGuard,
+    RolesGuard,
+    PermissionsGuard,
+
+    // OTP Service
+    OTPService,
+    TwilioOtpProxy,
+    SinchOtpProxy,
+    ConnectSaudiOtpProxy,
+    {
+      provide: 'OTPProxy',
+      useFactory: (
+        config: ConfigService,
+        twilio: TwilioOtpProxy,
+        sinch: SinchOtpProxy,
+        connectSaudi: ConnectSaudiOtpProxy,
+      ) => {
+        const provider = config.get('otp.defaultProvider', 'twilio');
+        return { twilio, sinch, connectsaudi: connectSaudi }[provider] || twilio;
+      },
+      inject: [ConfigService, TwilioOtpProxy, SinchOtpProxy, ConnectSaudiOtpProxy],
+    },
   ],
   exports: [
     // JWT
     JwtModule,
     
-    // Infrastructure modules
-    DatabaseModule,
-    RedisModule,
-    EventBusModule,
-    LoggingModule,
+    // Infrastructure
+    PrismaService,
 
-    // Application services
-    AuthenticationService,
-    AuthorizationService,
-    AuditService,
-    NotificationService,
+    // Auth Services
+    AuthService,
+    PasswordService,
 
     // Guards
     JwtAuthGuard,
-    RoleGuard,
-    RegionGuard,
+    RolesGuard,
+    PermissionsGuard,
+
+    // OTP Service
+    OTPService,
   ],
 })
 export class SharedModule {}

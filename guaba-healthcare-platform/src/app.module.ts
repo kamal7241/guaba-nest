@@ -10,18 +10,16 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { SharedModule } from './shared/shared.module';
 
 // Bounded context modules
-import { MedicalRecordsModule } from './medical-records/medical-records.module';
-import { UserManagementModule } from './user-management/user-management.module';
-import { VendorManagementModule } from './vendor-management/vendor-management.module';
-import { OrderManagementModule } from './order-management/order-management.module';
-import { PaymentSystemModule } from './payment-system/payment-system.module';
-import { CommunicationModule } from './communication/communication.module';
-import { AnalyticsModule } from './analytics/analytics.module';
+// import { MedicalRecordsModule } from './medical-records/medical-records.module';
+// import { UserManagementModule } from './user-management/user-management.module';
+// import { VendorManagementModule } from './vendor-management/vendor-management.module';
+// import { OrderManagementModule } from './order-management/order-management.module';
 
 // Configuration
 import { databaseConfig } from './shared/infrastructure/config/database.config';
 import { redisConfig } from './shared/infrastructure/config/redis.config';
 import { jwtConfig } from './shared/infrastructure/config/jwt.config';
+import { otpConfig } from './shared/infrastructure/config/otp.config';
 
 @Module({
   imports: [
@@ -29,7 +27,7 @@ import { jwtConfig } from './shared/infrastructure/config/jwt.config';
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: ['.env.local', '.env'],
-      load: [databaseConfig, redisConfig, jwtConfig],
+      load: [databaseConfig, redisConfig, jwtConfig, otpConfig],
     }),
 
     // Database
@@ -75,8 +73,10 @@ import { jwtConfig } from './shared/infrastructure/config/jwt.config';
     ThrottlerModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
-        ttl: configService.get('THROTTLE_TTL', 60),
-        limit: configService.get('THROTTLE_LIMIT', 10),
+        throttlers: [{
+          ttl: configService.get('THROTTLE_TTL', 60),
+          limit: configService.get('THROTTLE_LIMIT', 10),
+        }]
       }),
       inject: [ConfigService],
     }),
@@ -88,13 +88,10 @@ import { jwtConfig } from './shared/infrastructure/config/jwt.config';
     SharedModule,
 
     // Bounded contexts
-    MedicalRecordsModule,
-    UserManagementModule,
-    VendorManagementModule,
-    OrderManagementModule,
-    PaymentSystemModule,
-    CommunicationModule,
-    AnalyticsModule,
+    // MedicalRecordsModule,
+    // UserManagementModule,
+    // VendorManagementModule,
+    // OrderManagementModule,
   ],
   controllers: [],
   providers: [],
