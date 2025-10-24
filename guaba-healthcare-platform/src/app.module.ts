@@ -11,7 +11,7 @@ import { SharedModule } from './shared/shared.module';
 
 // Bounded context modules
 // import { MedicalRecordsModule } from './medical-records/medical-records.module';
-// import { UserManagementModule } from './user-management/user-management.module';
+import { UserManagementModule } from './user-management/user-management.module';
 // import { VendorManagementModule } from './vendor-management/vendor-management.module';
 // import { OrderManagementModule } from './order-management/order-management.module';
 
@@ -89,7 +89,7 @@ import { otpConfig } from './shared/infrastructure/config/otp.config';
 
     // Bounded contexts
     // MedicalRecordsModule,
-    // UserManagementModule,
+    UserManagementModule,
     // VendorManagementModule,
     // OrderManagementModule,
   ],

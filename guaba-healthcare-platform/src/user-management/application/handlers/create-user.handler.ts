@@ -1,7 +1,7 @@
 import { CommandHandler, ICommandHandler, EventBus } from '@nestjs/cqrs';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { CreateUserCommand } from '../commands/create-user.command';
-import { UserRepository } from '../../domain/repositories/user.repository.interface';
+import { UserRepository, USER_REPOSITORY } from '../../domain/repositories/user.repository.interface';
 import { User } from '../../domain/entities/user.entity';
 import { UserId } from '../../domain/value-objects/user-id.vo';
 import { Email } from '@shared/domain/value-objects/email.vo';
@@ -14,6 +14,7 @@ import { InvalidUserException } from '../../domain/exceptions/invalid-user.excep
 @CommandHandler(CreateUserCommand)
 export class CreateUserHandler implements ICommandHandler<CreateUserCommand> {
   constructor(
+    @Inject(USER_REPOSITORY)
     private readonly userRepository: UserRepository,
     private readonly eventBus: EventBus
   ) {}

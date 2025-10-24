@@ -27,5 +27,13 @@
       "@communication/*": ["src/communication/*"],
       "@analytics/*": ["src/analytics/*"]
     }
-  }
+  },
+  "exclude": [
+    "src/medical-records/**/*",
+    "src/order-management/**/*",
+    "src/vendor-management/**/*",
+    "src/payment-system/**/*",
+    "src/communication/**/*",
+    "src/analytics/**/*"
+  ]
 }

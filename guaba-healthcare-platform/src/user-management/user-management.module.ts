@@ -49,6 +49,9 @@ const Repositories = [
     UserController,
   ],
   providers: [
+    // Infrastructure
+    UserRepositoryImpl,
+    
     // Domain services
     UserDomainService,
     
